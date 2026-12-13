@@ -32,6 +32,29 @@
   --info-light: #d1ecf1;
 }
 
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #12151d;
+  --surface: #202531;
+  --text-primary: #f0f1f5;
+  --text-secondary: #c1c6d2;
+  --border: #515968;
+  --border-light: #383f4c;
+  --border-focus: #788396;
+}
+
+[data-theme="dark"] section h3,
+[data-theme="dark"] .activity-card h4,
+[data-theme="dark"] .participants-list h5,
+[data-theme="dark"] #login-modal .modal-content h3 {
+  color: #b6baff;
+}
+
+[data-theme="dark"] input:not([type="hidden"]) {
+  background-color: var(--background);
+  color: var(--text-primary);
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -595,6 +618,10 @@ footer {
 
 /* Responsive adjustments for mobile */
 @media (max-width: 767px) {
+  header {
+    padding-top: 55px;
+  }
+
   .sidebar-filters {
     margin-bottom: 15px;
   }
@@ -617,6 +644,9 @@ footer {
   position: absolute;
   top: 10px;
   right: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 #user-status {
