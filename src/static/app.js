@@ -41,6 +41,12 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentDay = "";
   let currentTimeRange = "";
 
+  const sharedActivity = new URLSearchParams(window.location.search).get("activity");
+  if (sharedActivity) {
+    searchInput.value = sharedActivity;
+    searchQuery = sharedActivity;
+  }
+
   // Authentication state
   let currentUser = null;
 
@@ -571,7 +577,47 @@ document.addEventListener("DOMContentLoaded", () => {
         `
         }
       </div>
+      <div class="activity-share-actions">
+        <button type="button" class="share-button">Share</button>
+        <button type="button" class="copy-link-button">Copy activity link</button>
+      </div>
     `;
+
+    const shareButton = activityCard.querySelector(".share-button");
+    const copyButton = activityCard.querySelector(".copy-link-button");
+    shareButton.setAttribute("aria-label", `Share ${name}`);
+    copyButton.setAttribute("aria-label", `Copy link to ${name}`);
+
+    function activityUrl() {
+      const url = new URL(window.location.pathname, window.location.origin);
+      url.searchParams.set("activity", name);
+      return url.href;
+    }
+
+    if (navigator.share) {
+      shareButton.addEventListener("click", async () => {
+        try {
+          await navigator.share({ title: name, url: activityUrl() });
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            console.error("Error sharing activity:", error);
+            showMessage("Unable to share this activity. Try copying its link.", "error");
+          }
+        }
+      });
+    } else {
+      shareButton.hidden = true;
+    }
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(`${name}\n${activityUrl()}`);
+        showMessage("Activity title and link copied.", "success");
+      } catch (error) {
+        console.error("Error copying activity link:", error);
+        showMessage("Unable to copy the link. Please check your browser permissions.", "error");
+      }
+    });
 
     // Add click handlers for delete buttons
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
